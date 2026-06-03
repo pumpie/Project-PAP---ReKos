@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReKos Malang - Sirkulasi Barang Kos Praktis</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="./src/index.css" />
+    
+    <!-- Tailwind CSS CDN + Theme Config (Native Support for VSCode Live Server) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'brand-bg': '#FFF8EC',
+              'brand-primary': '#546B41',
+              'brand-secondary': '#99AD7A',
+              'brand-border': '#DCCCAC'
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', '"Helvetica Neue"', 'sans-serif'],
+              display: ['"Space Grotesk"', 'sans-serif']
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="min-h-screen bg-[#FFF8EC] text-slate-800 font-sans flex flex-col antialiased">
+    
+    <!-- 1. NAVIGATION BAR -->
+    <header class="fixed top-0 left-0 right-0 z-40 w-full border-b border-brand-border bg-[#FFF8EC]/95 backdrop-blur-md px-6 py-4 shadow-sm" id="main-header">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4">
+        
+        <!-- Left Brand Logo -->
+        <div class="flex cursor-pointer items-center gap-2 group" id="rekos-logo-container">
+          <div class="flex h-10 w-10 items-center justify-center rounded-none border border-brand-primary bg-brand-primary text-[#FFF8EC] font-display font-bold text-xl shadow-none transition-transform group-hover:scale-105">
+            R
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-2xl font-bold tracking-tight text-brand-primary leading-none">
+              ReKos
+            </span>
+            <span class="font-sans text-[9px] tracking-widest uppercase text-brand-secondary font-bold leading-none mt-1">
+              Reuse • Reduce • Kos
+            </span>
+          </div>
+        </div>
+
+        <!-- Center Search input -->
+        <div class="flex-1 max-w-xl relative" id="navbar-search-container">
+          <form id="search-form" class="relative w-full">
+            <input
+              type="text"
+              id="navbar-search-input"
+              placeholder="Cari kasur, meja, rice cooker, dll..."
+              class="w-full rounded-none border border-brand-border bg-white py-2.5 pl-11 pr-12 text-sm font-sans placeholder-gray-400 outline-none transition-colors focus:border-brand-primary"
+            />
+            <i data-lucide="search" class="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-400"></i>
+            <button
+              type="button"
+              id="search-clear-btn"
+              class="hidden absolute right-3 top-2.5 text-xs text-gray-400 hover:text-gray-600 font-sans"
+            >
+              Clear
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <nav class="flex items-center gap-6" id="navbar-links-container">
+          <!-- Beli -->
+          <button
+            id="nav-beli-btn"
+            class="font-sans font-bold text-sm tracking-wide uppercase transition-colors text-brand-primary underline underline-offset-8 decoration-2"
+          >
+            Beli
+          </button>
+
+          <!-- Jual -->
+          <button
+            id="nav-jual-btn"
+            class="flex items-center gap-1.5 rounded-none border border-brand-primary bg-brand-primary px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-[#FFF8EC] transition-all hover:bg-[#435733] hover:text-white active:scale-95"
+          >
+            <i data-lucide="plus-circle" class="h-4 w-4"></i>
+            Jual
+          </button>
+
+          <!-- Chat linked with red message ping indicator -->
+          <button
+            id="nav-chat-btn"
+            class="relative flex items-center gap-1.5 font-sans font-bold text-sm tracking-wide uppercase transition-colors text-gray-600 hover:text-brand-primary"
+          >
+            <i data-lucide="message-square" class="h-4 w-4"></i>
+            <span>Chat</span>
+            <span class="absolute -top-1.5 -right-1 flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-none bg-brand-primary opacity-75"></span>
+              <span class="relative inline-flex rounded-none h-2 w-2 bg-brand-primary"></span>
+            </span>
+          </button>
+
+          <span class="h-4 w-[1px] bg-brand-border"></span>
+
+          <!-- Auth States Badge container -->
+          <div id="auth-state-area" class="flex items-center">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+        </nav>
+      </div>
+    </header>
+
+    <!-- 2. MAIN LAYOUT AND PAGES WRAPPER -->
+    <main class="flex-1 w-full mx-auto pt-[88px] md:pt-[96px]" id="main-content-flow">
+      
+      <!-- PAGE A: LANDING PAGE -->
+      <div id="landing-screen" class="mx-auto max-w-7xl px-6 py-8">
+        
+        <!-- Hero Section Banner -->
+        <section class="relative mb-12 overflow-hidden rounded-none bg-brand-secondary/10 border border-brand-border p-8 md:p-12 animate-fade-in" id="hero-banner">
+          <div class="grid md:grid-cols-2 gap-8 items-center">
+            <div class="flex flex-col gap-4">
+              <h1 class="font-display text-4xl lg:text-5xl font-bold tracking-tight text-brand-primary leading-tight">
+                Sirkulasi Barang Kos, <br />
+                <span class="text-[#3b4d2a] underline decoration-brand-secondary underline-offset-6">Lebih Praktis.</span>
+              </h1>
+              <p class="font-sans text-sm text-gray-700 max-w-lg leading-relaxed">
+                Jual barang kos tak terpakai atau beli perlengkapan murah berkualitas langsung dari sesama anak kos di sekitar Malang. Hemat anggaran, selamatkan lingkungan!
+              </p>
+              <div class="pt-2 flex items-center gap-4">
+                <a 
+                  href="#feed-top"
+                  id="hero-explore-btn"
+                  class="inline-flex items-center gap-2 rounded-none border border-brand-primary bg-brand-primary px-5 py-3 font-display text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#435733] active:scale-95"
+                >
+                  Mulai Jelajah
+                  <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+                <div class="flex items-center gap-1 font-sans text-xs text-gray-500">
+                  <span class="font-bold text-brand-primary">120+</span> barang aktif dikos-kosan Malang
+                </div>
+              </div>
+            </div>
+            
+            <!-- Graphic cover -->
+            <div class="relative hidden md:block h-64 md:h-80" id="hero-graphic">
+              <div class="absolute inset-0 rounded-none border border-brand-border overflow-hidden bg-white">
+                <img 
+                  src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=800" 
+                  alt="Cozy Student Kos Living Space" 
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-primary/20 to-transparent"></div>
+                <div class="absolute bottom-4 right-4 bg-[#FFF8EC] border border-brand-border px-3 py-1.5 text-[10px] font-sans font-bold uppercase tracking-wider text-brand-primary">
+                  📍 Kampus Malang, ID
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Selector Row -->
+        <section class="mb-12" id="categories-section">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-xl font-bold tracking-tight text-brand-primary flex items-center gap-2">
+              <i data-lucide="filter" class="h-4.5 w-4.5"></i>
+              Pilih Kategori Kebutuhan
+            </h2>
+            <span class="font-sans text-xs text-gray-500">Klik kategori untuk memfilter</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="categories-grid-container">
+            <!-- Categories rendered dynamically in JS so they correspond perfectly to selections -->
+          </div>
+        </section>
+
+        <!-- Product Grid block -->
+        <section class="scroll-mt-24" id="feed-top">
+          <div class="flex items-center justify-between mb-6 pb-4 border-b border-brand-border">
+            <div>
+              <h2 class="font-display text-2xl font-bold tracking-tight text-brand-primary" id="feed-title-context">
+                Eksplorasi Barang Kos Terbaru
+              </h2>
+              <p class="font-sans text-xs text-gray-500 mt-1" id="feed-subtitle-context">
+                Menampilkan barang segar di kosan sekitar Universitas di Malang
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="items-found-indicator" class="font-sans text-xs font-bold uppercase tracking-wider px-2 py-1 bg-white rounded-none border border-brand-border text-gray-600">
+                0 Items ditemukan
+              </span>
+            </div>
+          </div>
+
+          <!-- Product Feed loop results -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="product-grid">
+            <!-- Injected dynamically via JS rendering functions -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- PAGE B: DETAIL VIEW PAGE -->
+      <div id="detail-screen" class="hidden mx-auto max-w-7xl px-6 py-8">
+        <!-- Back action -->
+        <button
+          id="detail-back-btn"
+          class="inline-flex items-center gap-2 mb-6 font-sans text-xs font-semibold text-gray-500 hover:text-brand-primary transition-colors group"
+        >
+          <i data-lucide="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-1"></i>
+          Kembali ke Galeri Produk
+        </button>
+
+        <!-- Product specs layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative">
+          
+          <!-- Image frame & gallery thumbnails -->
+          <div class="lg:col-span-7 space-y-4" id="detail-gallery-block">
+            <div class="aspect-[4/3] rounded-none bg-white border border-brand-border overflow-hidden relative flex items-center justify-center shadow-none">
+              <img
+                id="detail-main-image"
+                src=""
+                alt="Product"
+                class="w-full h-full object-cover transition-all shadow-none"
+              />
+              <span id="detail-category-badge" class="absolute top-4 left-4 text-[10px] font-sans font-bold bg-[#FFF8EC] text-[#546B41] border border-brand-border px-3.5 py-1 rounded-none uppercase tracking-wider">
+                Furniture
+              </span>
+            </div>
+
+            <!-- Clickable thumbnails pagination -->
+            <div class="flex gap-3 justify-center" id="detail-thumbnails-row">
+              <!-- Dynamically rendered thumbnails -->
+            </div>
+
+            <!-- Guidelines block -->
+            <div class="bg-white rounded-none border border-brand-border p-4 space-y-2 font-sans text-xs text-gray-500">
+              <div class="flex items-center gap-2 font-bold text-brand-primary uppercase tracking-wide">
+                <i data-lucide="shield-check" class="h-4 w-4 shrink-0"></i>
+                <span>Panduan Transaksi Aman ReKos</span>
+              </div>
+              <p>1. Selalu minta COD (Cash on Delivery) langsung di area kampus Malang (gerbang, gazebo, atau parkiran).</p>
+              <p>2. Cek fisik, fungsi, dan kondisi kelengkapan barang sebelum menyerahkan uang pembayaran.</p>
+            </div>
+          </div>
+
+          <!-- Actions card specification -->
+          <div class="lg:col-span-5 lg:sticky lg:top-28" id="detail-specs-block">
+            <div class="bg-white rounded-none border-2 border-brand-border p-6 space-y-6 shadow-none">
+              
+              <!-- Title and Pricing -->
+              <div class="space-y-3">
+                <div id="detail-condition-badge" class="inline-flex items-center gap-1.5 rounded-none border border-brand-primary/20 bg-brand-secondary/20 px-3 py-1 font-sans text-[10px] font-bold uppercase tracking-wider text-[#435733]">
+                  Bekas
+                </div>
+                <h1 id="detail-title" class="font-display text-2xl lg:text-3xl font-bold tracking-tight text-gray-900 leading-tight">
+                  Product Title
+                </h1>
+                <div id="detail-price" class="font-display text-3xl font-bold text-brand-primary pt-1">
+                  Rp 0
+                </div>
+              </div>
+
+              <!-- Location & info key-value rows -->
+              <div class="grid grid-cols-2 gap-4 border-y border-brand-border/60 py-4 font-sans text-xs">
+                <div class="space-y-1">
+                  <span class="text-gray-400 block font-bold uppercase tracking-wide text-[10px]">Lokasi Kosan</span>
+                  <span class="text-gray-800 font-bold flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="h-3.5 w-3.5 text-brand-secondary shrink-0"></i>
+                    <span id="detail-location-text">Suhat</span>
+                  </span>
+                </div>
+                <div class="space-y-1">
+                  <span class="text-gray-400 block font-bold uppercase tracking-wide text-[10px]">Kategori Utama</span>
+                  <span id="detail-category-text" class="text-brand-primary font-bold uppercase tracking-wider">Furniture</span>
+                </div>
+              </div>
+
+              <!-- Product description area -->
+              <div class="space-y-2">
+                <span class="font-display text-xs font-bold text-gray-400 uppercase tracking-wide">Deskripsi Barang</span>
+                <p id="detail-description" class="font-sans text-sm text-gray-600 leading-relaxed max-h-56 overflow-y-auto whitespace-pre-line pr-2">
+                  lorem ipsum description...
+                </p>
+              </div>
+
+              <!-- Seller Profile Card Widget -->
+              <div class="flex items-center justify-between p-4 bg-brand-bg/50 rounded-none border border-brand-border" id="seller-profile-widget">
+                <div class="flex items-center gap-3">
+                  <img
+                    id="detail-seller-avatar"
+                    src=""
+                    alt="Seller avatar"
+                    class="w-10 h-10 rounded-none object-cover border border-brand-border animate-fade-in"
+                  />
+                  <div class="font-sans">
+                    <div class="text-sm font-bold text-gray-800 flex items-center gap-1.5">
+                      <span id="detail-seller-name">Andini</span>
+                      <span id="detail-seller-own-badge" class="hidden text-[9px] bg-brand-primary text-white font-bold px-1.5 py-0.5 rounded-none uppercase tracking-wide">
+                        Anda
+                      </span>
+                    </div>
+                    <div id="detail-seller-univ" class="text-xs text-gray-500">UB / Suhat</div>
+                  </div>
+                </div>
+                <div class="text-right font-sans min-w-[70px]">
+                  <div class="flex items-center justify-end text-yellow-600 font-bold text-xs gap-1">
+                    <i data-lucide="star" class="h-3.5 w-3.5 fill-current"></i>
+                    <span id="detail-seller-rating">5.0</span>
+                  </div>
+                  <div id="detail-seller-response" class="text-[10px] text-gray-400 font-medium">Membalas 100%</div>
+                </div>
+              </div>
+
+              <!-- Contact action handlers row -->
+              <div id="detail-cta-area">
+                <!-- Injected via javascript based on whether they are the product seller -->
+              </div>
+              
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE C: JUAL PORTAL / BUKA LAPAK -->
+      <div id="jual-screen" class="hidden mx-auto max-w-4xl px-0 sm:px-6 py-2 sm:py-10">
+        <!-- Return/Cancel back CTA link -->
+        <div class="px-4 sm:px-0">
+          <button
+            id="jual-back-btn"
+            class="inline-flex items-center gap-2 mb-6 font-sans text-xs font-semibold text-gray-500 hover:text-brand-primary transition-colors"
+          >
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Batal dan Kembali
+          </button>
+        </div>
+
+        <!-- Success notification container -->
+        <div id="jual-success-view" class="hidden bg-white rounded-none border-y sm:border-2 border-brand-primary p-12 text-center shadow-none space-y-4">
+          <div class="mx-auto w-16 h-16 rounded-none bg-[#546B41]/20 flex items-center justify-center text-[#546B41] border border-brand-primary">
+            <i data-lucide="check-circle-2" class="h-10 w-10"></i>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-brand-primary">Lapak Berhasil Dibuka!</h2>
+          <p class="font-sans text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
+            Iklan barang Kosmu telah dipasang di platform ReKos. Kamu akan diarahkan kembali ke product feed untuk melihat barangmu secara langsung!
+          </p>
+        </div>
+
+        <!-- Main Form structure -->
+        <div id="jual-form-view" class="bg-white rounded-none border-x-0 border-y sm:border-2 border-brand-border overflow-hidden shadow-none">
+          
+          <!-- Banner Title -->
+          <div class="bg-[#FFF8EC] px-4 sm:px-8 py-5 sm:py-6 border-b border-brand-border">
+            <h1 class="font-display text-2xl font-bold text-brand-primary leading-tight">
+              Buka Lapak Baru
+            </h1>
+            <p class="text-xs font-sans text-gray-500 mt-1">
+              Sirkulasikan barang kos harian yang sudah tidak terpakai agar kosanmu lebih lega sekaligus mendapat uang tambahan.
+            </p>
+          </div>
+
+          <!-- Listing Submission Form layout -->
+          <form id="jual-listing-form" class="p-4 sm:p-8 space-y-6 sm:space-y-8">
+            
+            <!-- Dynamic Form notification error messages -->
+            <div id="jual-error-banner" class="hidden p-4 bg-red-50 border border-red-200 rounded-none text-red-700 font-sans text-xs font-bold animate-fade-in">
+              ⚠️ Nama barang wajib diisi!
+            </div>
+
+            <!-- Upload Zone -->
+            <div class="space-y-3">
+              <label class="block text-xs font-sans font-bold text-brand-primary uppercase tracking-wider">
+                Foto Barang Kos (Maksimal 3 Foto)
+              </label>
+              
+              <div class="rounded-none border-2 border-dashed border-brand-border bg-[#FFF8EC]/30 p-6 flex flex-col items-center justify-center gap-4 text-center cursor-pointer hover:border-brand-primary transition-colors" id="photo-upload-zone">
+                <div class="p-3 bg-white rounded-none text-brand-primary border border-brand-border">
+                  <i data-lucide="camera" class="h-6 w-6"></i>
+                </div>
+                <div class="space-y-1">
+                  <p class="font-sans font-bold text-sm text-gray-700">Tarik & lepas foto barang disini</p>
+                  <p class="font-sans text-xs text-gray-400">Atau pilih dari sampel mahasiswa di bawah ini untuk mensimulasikan upload:</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 justify-center pt-2" id="simulated-upload-helpers">
+                  <!-- Simulated quick loaders -->
+                  <button type="button" data-sim-img="https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&q=80&w=600" class="sim-pic-btn px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-wide rounded-none border border-brand-border bg-white text-gray-600 hover:border-brand-primary hover:text-brand-primary transition-colors">
+                    + Kasur Kayu
+                  </button>
+                  <button type="button" data-sim-img="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&q=80&w=600" class="sim-pic-btn px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-wide rounded-none border border-brand-border bg-white text-gray-600 hover:border-brand-primary hover:text-brand-primary transition-colors">
+                    + Meja Lipat
+                  </button>
+                  <button type="button" data-sim-img="https://images.unsplash.com/photo-1544224010-2143c829e50f?auto=format&fit=crop&q=80&w=600" class="sim-pic-btn px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-wide rounded-none border border-brand-border bg-white text-gray-600 hover:border-brand-primary hover:text-brand-primary transition-colors">
+                    + Rice Cooker
+                  </button>
+                  <button type="button" data-sim-img="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&q=80&w=600" class="sim-pic-btn px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-wide rounded-none border border-brand-border bg-white text-gray-600 hover:border-brand-primary hover:text-brand-primary transition-colors">
+                    + Lampu Belajar
+                  </button>
+                  <button type="button" data-sim-img="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=600" class="sim-pic-btn px-2.5 py-1 text-[10px] font-sans font-bold uppercase tracking-wide rounded-none border border-brand-border bg-white text-gray-600 hover:border-brand-primary hover:text-brand-primary transition-colors">
+                    + Rak Buku
+                  </button>
+                </div>
+              </div>
+
+              <!-- Uploaded files results output queue -->
+              <div id="uploaded-files-status-bar" class="hidden flex items-center justify-between p-3 bg-brand-bg rounded-none border border-brand-border">
+                <div class="flex gap-2.5" id="uploaded-thumbnails-mini">
+                  <!-- Thumbnail previews -->
+                </div>
+                <button
+                  type="button"
+                  id="uploaded-clear-btn"
+                  class="p-1.5 text-red-600 hover:bg-red-50 rounded-none transition-colors border border-transparent hover:border-red-200"
+                  title="Hapus semua foto"
+                >
+                  <i data-lucide="trash-2" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Form inputs grid layout -->
+            <div class="grid md:grid-cols-2 gap-8 pt-2" id="form-input-grid">
+              
+              <!-- Left side values -->
+              <div class="space-y-5" id="form-col-left">
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary uppercase tracking-wide mb-1.5">
+                    Nama Barang
+                  </label>
+                  <input
+                    type="text"
+                    id="input-nama-barang"
+                    placeholder="Contoh: Kasur Single Foam Super Tebal"
+                    class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary uppercase tracking-wide mb-1.5">
+                    Kategori Barang
+                  </label>
+                  <select
+                    id="input-kategori-barang"
+                    class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 text-sm font-sans focus:border-brand-primary outline-none"
+                  >
+                    <option value="Furniture">Furniture</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Kitchenware">Kitchenware</option>
+                    <option value="Books">Books</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary uppercase tracking-wide mb-1.5">
+                    Harga Jual
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-3 text-sm font-sans font-semibold text-gray-500">
+                      Rp.
+                    </span>
+                    <input
+                      type="text"
+                      id="input-harga-barang"
+                      placeholder="Contoh: 150.000"
+                      class="w-full rounded-none border border-brand-border bg-white pl-12 pr-4 py-2.5 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                      required
+                    />
+                  </div>
+                  <span class="text-[10px] text-gray-400 mt-1 block">Pasang harga mahasiswa yang wajar & terjangkau.</span>
+                </div>
+              </div>
+
+              <!-- Right side values -->
+              <div class="space-y-5" id="form-col-right">
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary uppercase tracking-wide mb-2">
+                    Kondisi Barang
+                  </label>
+                  <div class="flex flex-col gap-2 font-sans text-sm" id="radio-conditions-group">
+                    <!-- Standard options styled elegantly as custom toggle pills representation -->
+                    <label class="condition-pill-label flex items-center gap-3 px-3.5 py-2.5 rounded-none border cursor-pointer bg-[#546B41]/10 border-brand-primary text-brand-primary font-bold">
+                      <input type="radio" name="conditionGroup" value="Bekas - Kondisi Baik" checked class="text-brand-primary focus:ring-none h-4 w-4" />
+                      <span class="text-xs uppercase tracking-wide">Bekas - Kondisi Baik</span>
+                    </label>
+                    <label class="condition-pill-label flex items-center gap-3 px-3.5 py-2.5 rounded-none border cursor-pointer bg-white border-brand-border text-gray-700 hover:bg-gray-50">
+                      <input type="radio" name="conditionGroup" value="Bekas - Seperti Baru" class="text-brand-primary focus:ring-none h-4 w-4" />
+                      <span class="text-xs uppercase tracking-wide">Bekas - Seperti Baru</span>
+                    </label>
+                    <label class="condition-pill-label flex items-center gap-3 px-3.5 py-2.5 rounded-none border cursor-pointer bg-white border-brand-border text-gray-700 hover:bg-gray-50">
+                      <input type="radio" name="conditionGroup" value="Bekas - Cukup Baik" class="text-brand-primary focus:ring-none h-4 w-4" />
+                      <span class="text-xs uppercase tracking-wide">Bekas - Cukup Baik</span>
+                    </label>
+                    <label class="condition-pill-label flex items-center gap-3 px-3.5 py-2.5 rounded-none border cursor-pointer bg-white border-brand-border text-gray-700 hover:bg-gray-50">
+                      <input type="radio" name="conditionGroup" value="Baru" class="text-brand-primary focus:ring-none h-4 w-4" />
+                      <span class="text-xs uppercase tracking-wide">Baru</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary uppercase tracking-wide mb-1.5">
+                    Deskripsi Detail Barang
+                  </label>
+                  <textarea
+                    id="input-deskripsi-barang"
+                    placeholder="Sebutkan minus, ukuran, lama pemakaian, dan cara penyerahan barang / lokasi kos anda..."
+                    class="w-full h-32 rounded-none border border-brand-border bg-white px-3.5 py-2.5 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none resize-none"
+                    required
+                  ></textarea>
+                  <div class="flex justify-between text-[10px] text-gray-400 mt-1">
+                    <span>Min. 15 karakter. Kelengkapan deskripsi mempermudah transaksi!</span>
+                    <span id="char-counter">0 karakter</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Bottom actions controls row -->
+            <div class="flex justify-end items-center gap-6 pt-6 border-t border-brand-border/60" id="form-actions-bar">
+              <button
+                type="button"
+                id="jual-cancel-btn"
+                class="font-sans text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-red-600 transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                class="px-6 py-3 bg-brand-primary hover:bg-[#435733] text-white font-display text-xs font-bold uppercase tracking-wider rounded-none transition duration-150 shadow-none active:scale-98"
+              >
+                Pasang Iklan Sekarang
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+
+      <!-- PAGE D: CHAT MESSENGER -->
+      <div id="chat-screen" class="hidden mx-auto max-w-7xl px-0 md:px-6 py-2 md:py-6">
+        
+        <!-- Not Auth fallback widget -->
+        <div id="chat-no-auth" class="hidden mx-auto max-w-2xl px-6 py-16 text-center">
+          <div class="p-4 bg-brand-bg rounded-none text-brand-primary w-16 h-16 mx-auto flex items-center justify-center mb-4 border border-brand-border">
+            <i data-lucide="smartphone" class="h-8 w-8"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-brand-primary mb-2">Harus Masuk Terlebih Dahulu</h3>
+          <p class="font-sans text-xs text-gray-500 max-w-sm mx-auto mb-6 leading-relaxed">
+            Kamu harus log in dengan email mahasiswa agar bisa menghubungi penjual & melakukan tawar-menawar perlengkapan kos.
+          </p>
+          <button
+            id="chat-goto-auth-btn"
+            class="bg-brand-primary text-white font-display font-bold text-xs px-5 py-3 rounded-none uppercase tracking-wider transition-all"
+          >
+            Masuk ke Akun Sekarang
+          </button>
+        </div>
+
+        <!-- Chat interactive panels framework -->
+        <div id="chat-interactive-container" class="grid grid-cols-1 md:grid-cols-12 gap-0 rounded-none border-y md:border-2 border-brand-border bg-white overflow-hidden shadow-none h-[calc(100vh-165px)] md:h-[72vh] min-h-[460px] md:min-h-[580px] max-h-[750px]">
+          
+          <!-- LEFT SIDEBAR queue channels -->
+          <div class="md:col-span-4 border-r border-brand-border flex flex-col bg-[#FFF8EC]/20 h-full min-h-0" id="chat-sidebar">
+            <div class="p-4 border-b border-brand border/50 bg-[#FFF8EC]/40 space-y-3">
+              <h2 class="font-display text-base font-bold text-brand-primary flex items-center justify-between">
+                <span>Pesan Masuk</span>
+                <span class="text-[10px] font-sans px-2 py-0.5 rounded-none border border-brand-primary/20 bg-brand-primary/10 text-brand-primary uppercase font-bold">Active</span>
+              </h2>
+              <div class="relative">
+                <input
+                  type="text"
+                  placeholder="Cari chat atau pembeli..."
+                  class="w-full rounded-none border border-brand-border bg-white py-1.5 pl-8 pr-3 text-xs font-sans placeholder-gray-400 outline-none"
+                  disabled
+                />
+                <i data-lucide="search" class="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-gray-400"></i>
+              </div>
+            </div>
+
+            <!-- Scrollable Chats Queue list -->
+            <div class="flex-1 overflow-y-auto divide-y divide-brand-border/30" id="chat-session-list">
+              <!-- Rendered dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN active messages pane -->
+          <div class="md:col-span-8 flex flex-col bg-white h-full min-h-0" id="active-chat-pane">
+            
+            <!-- Chat Partner Title indicator -->
+            <div class="p-4 border-b border-brand-border bg-[#FFF8EC]/40 flex items-center justify-between gap-4" id="chat-pane-header">
+              <div class="flex items-center gap-2 md:gap-3">
+                <button
+                  type="button"
+                  id="mobile-chat-back-btn"
+                  class="md:hidden flex items-center justify-center p-2 focus:outline-none hover:bg-gray-100 rounded-none border border-brand-border bg-white text-xs font-sans font-bold"
+                >
+                  ← Inbox
+                </button>
+                <img
+                  id="chat-partner-avatar"
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200"
+                  alt="Partner"
+                  class="w-10 h-10 rounded-none object-cover border border-brand-border"
+                />
+                <div class="font-sans">
+                  <span id="chat-partner-name" class="font-bold text-sm text-gray-800 block leading-none">Raudh Rama</span>
+                  <span class="text-[10px] text-green-600 font-semibold flex items-center gap-1 mt-1 leading-none">
+                    <span class="h-1.5 w-1.5 bg-green-500 inline-block"></span>
+                    Aktif Online • <span id="chat-partner-univ">UB / Suhat</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Product attachment sticker summary info -->
+              <div class="flex items-center gap-2 px-3 py-1.5 bg-white border border-brand-border rounded-none text-xs" id="chat-linked-product">
+                <img
+                  id="chat-product-image"
+                  src=""
+                  alt="Product link"
+                  class="w-8 h-8 rounded-none object-cover border border-brand-border"
+                />
+                <div class="font-sans leading-tight">
+                  <div id="chat-product-title" class="font-bold text-gray-800 line-clamp-1">Title</div>
+                  <div id="chat-product-price" class="text-brand-primary font-bold">Price</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Messages bubble loop viewport -->
+            <div class="flex-1 p-6 bg-[#FFF8EC]/10 overflow-y-auto space-y-4 font-sans text-xs" id="chat-messages-container">
+              <!-- Dynamically populated index items -->
+            </div>
+
+            <!-- Quick template options tag selection row -->
+            <div class="px-4 py-2.5 bg-[#FFF8EC]/40 border-t border-brand-border flex gap-2 items-center overflow-x-auto scrollbar-none text-[10px] font-sans" id="chat-quick-suggestions">
+              <span class="text-gray-400 font-bold uppercase tracking-wider shrink-0">Tanya Cepat:</span>
+              <div class="flex gap-2" id="quick-suggestions-btn-box">
+                <!-- Renders suggestions dynamically -->
+              </div>
+            </div>
+
+            <!-- Message write entry dock panel wrapper -->
+            <form id="chat-input-form" class="p-4 border-t border-brand-border bg-[#FFF8EC]/20 flex items-center gap-3 relative">
+              
+              <!-- Pop-up action selection attachments checklist frame -->
+              <div class="hidden absolute left-4 bottom-16 bg-white border-2 border-brand-border p-3.5 space-y-2 z-50 w-64 font-sans text-xs shadow-lg animate-fade-in" id="chat-plus-menu">
+                <div class="font-bold text-brand-primary border-b border-brand-border pb-1.5 uppercase tracking-wider text-[10px] flex justify-between items-center">
+                  <span>PILIH LAMPIRAN CEPAT</span>
+                  <button type="button" id="close-attachment-menu" class="text-gray-400 hover:text-gray-600 font-bold">×</button>
+                </div>
+                <button
+                  type="button"
+                  id="attachment-photo-detail-btn"
+                  class="w-full text-left p-2.5 hover:bg-[#FFF8EC]/60 font-bold text-gray-700 flex items-center gap-2 border border-transparent hover:border-brand-border transition-all"
+                >
+                  📸 Foto Detail Barang Terbaru
+                </button>
+                <button
+                  type="button"
+                  id="attachment-location-btn"
+                  class="w-full text-left p-2.5 hover:bg-[#FFF8EC]/60 font-bold text-gray-700 flex items-center gap-2 border border-transparent hover:border-brand-border transition-all"
+                >
+                  📍 Alamat Lengkap & Peta Kos
+                </button>
+                <button
+                  type="button"
+                  id="attachment-discount-btn"
+                  class="w-full text-left p-2.5 hover:bg-[#FFF8EC]/60 font-bold text-brand-primary flex items-center gap-2 border border-transparent hover:border-brand-border transition-all"
+                >
+                  💸 Kirim Penawaran Harga (Diskon 10%)
+                </button>
+              </div>
+
+              <!-- Plus toggle -->
+              <div class="relative shrink-0">
+                <button
+                  type="button"
+                  id="chat-plus-trigger"
+                  class="py-2 px-3 h-10 flex items-center gap-1.5 transition-all border border-brand-border bg-white rounded-none text-[10px] font-sans font-bold uppercase tracking-wider text-brand-primary hover:bg-[#546B41]/10"
+                >
+                  <i data-lucide="plus" class="h-4 w-4 shrink-0" id="plus-icon-turn"></i>
+                  <span class="hidden sm:inline">Nego & Lampiran</span>
+                </button>
+                <span id="attachment-radar-indicator" class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-primary opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-primary"></span>
+                </span>
+              </div>
+
+              <!-- Type writing box input -->
+              <input
+                type="text"
+                id="chat-message-input"
+                placeholder="Ketik pesan Anda... atau klik 'Nego & Lampiran' untuk diskon!"
+                class="flex-1 h-10 border border-brand-border bg-white rounded-none px-4 text-xs font-sans placeholder-gray-400 outline-none focus:border-brand-primary transition-colors"
+              />
+
+              <!-- Submit Icon trigger -->
+              <button
+                type="submit"
+                id="message-send-btn"
+                class="h-10 w-10 flex items-center justify-center rounded-none text-[#FFF8EC] bg-gray-300 cursor-not-allowed transition-all"
+                disabled
+              >
+                <i data-lucide="send" class="h-4 w-4"></i>
+              </button>
+            </form>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PAGE E: AUTHENTICATION (LOGIN & REGISTRATION) -->
+      <div id="auth-screen" class="hidden min-h-screen bg-[#FFF8EC] flex flex-col w-full">
+        
+        <!-- Premium Auth Header block navigation -->
+        <header class="w-full border-b border-brand-border bg-white px-6 py-4 flex items-center justify-between">
+          <button
+            id="auth-back-to-home"
+            class="flex items-center gap-2 px-3 py-1.5 border border-brand-border bg-[#FFF8EC] text-gray-600 hover:text-brand-primary font-sans font-bold text-xs uppercase tracking-wider transition-all hover:bg-[#DCCCAC]/20 active:scale-95"
+          >
+            ← Lewati / Beranda
+          </button>
+          
+          <div class="flex items-center gap-2" id="auth-header-logo">
+            <div class="flex h-8 w-8 items-center justify-center border border-brand-primary bg-brand-primary text-[#FFF8EC] font-display font-bold text-sm">
+              R
+            </div>
+            <div class="flex flex-col text-left">
+              <span class="font-display text-base font-bold tracking-tight text-brand-primary leading-none">
+                ReKos
+              </span>
+              <span class="font-sans text-[8px] tracking-wider uppercase text-brand-secondary font-bold leading-none mt-1">
+                Malang Student Eco-Market
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Center Cards form content -->
+        <div class="mx-auto max-w-lg w-full px-6 py-10 flex flex-col justify-center flex-grow" id="auth-form-card-container">
+          
+          <!-- Banner dynamic feedback alerts -->
+          <div id="auth-toast-alert" class="hidden mb-6 p-4 rounded-none border text-sm font-sans flex items-center gap-3 animate-fade-in shadow-none">
+            <div class="rounded-none bg-white p-1 shrink-0 font-bold border border-brand-border" id="alert-type-emoji">🍂</div>
+            <span class="font-semibold" id="alert-toast-message">Notice notification message text</span>
+          </div>
+
+          <!-- Forms card -->
+          <div class="bg-white rounded-none border-2 border-brand-border overflow-hidden shadow-none animate-fade-in" id="auth-card">
+            
+            <!-- Tab switches header -->
+            <div class="grid grid-cols-2 border-b border-brand-border">
+              <button
+                id="toggle-login-tab"
+                class="py-4 font-display text-base font-bold transition-all text-center border-r border-brand-border bg-[#FFF8EC] text-brand-primary border-b-4 border-b-brand-primary"
+              >
+                Masuk
+              </button>
+              <button
+                id="toggle-register-tab"
+                class="py-4 font-display text-base font-bold transition-all text-center bg-white text-gray-400 hover:text-gray-600"
+              >
+                Daftar Baru
+              </button>
+            </div>
+
+            <!-- Content form card body -->
+            <div class="p-8">
+              
+              <div class="text-center mb-6">
+                <h2 id="auth-form-title" class="font-display text-2xl font-bold text-brand-primary">Selamat Datang</h2>
+                <p id="auth-form-subtitle" class="font-sans text-xs text-gray-500 mt-1">
+                  Masuk untuk membeli, memasang iklan, atau berkirim pesan ke penjual
+                </p>
+              </div>
+
+              <!-- VIEW 1: LOGIN FORM -->
+              <form id="login-form" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary mb-1.5 uppercase tracking-wide">
+                    Email Anak Kos
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="email"
+                      id="login-email-input"
+                      value="andiiinnnm@gmail.com"
+                      placeholder="nama@mahasiswa.ub.ac.id"
+                      class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 pl-10 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    />
+                    <i data-lucide="mail" class="absolute left-3.5 top-3.5 h-4 w-4 text-gray-400"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary mb-1.5 uppercase tracking-wide">
+                    Password
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="password"
+                      id="login-password-input"
+                      value="kosanb123"
+                      placeholder="••••••••"
+                      class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 pl-10 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    />
+                    <i data-lucide="lock" class="absolute left-3.5 top-3.5 h-4 w-4 text-gray-400"></i>
+                  </div>
+                  <div class="flex justify-end mt-1.5">
+                    <button
+                      type="button"
+                      id="forgot-password-btn"
+                      class="text-xs text-[#546B41] hover:text-[#435733] hover:underline font-sans font-bold focus:outline-none"
+                    >
+                      Lupa Password?
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full h-11 bg-brand-primary hover:bg-[#435733] text-white font-display font-bold rounded-none text-xs uppercase tracking-wider transition shadow-none active:scale-[0.99] flex items-center justify-center"
+                >
+                  Masuk Sekarang
+                </button>
+
+                <div class="text-center mt-4">
+                  <span class="text-xs font-sans text-gray-500">Belum punya akun? </span>
+                  <button
+                    type="button"
+                    id="link-to-register"
+                    class="text-xs font-sans font-bold text-brand-primary hover:underline hover:text-[#435733]"
+                  >
+                    Daftar sekarang.
+                  </button>
+                </div>
+              </form>
+
+              <!-- VIEW 2: REGISTER FORM (HIDDEN BY DEFAULT) -->
+              <form id="register-form" class="hidden space-y-4">
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary mb-1.5 uppercase tracking-wide">
+                    Nama Lengkap
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      id="register-name-input"
+                      placeholder="Andini Fitri"
+                      class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 pl-10 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    />
+                    <i data-lucide="user" class="absolute left-3.5 top-3.5 h-4 w-4 text-gray-400"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary mb-1.5 uppercase tracking-wide">
+                    Universitas / Lokasi Kos
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      id="register-univ-input"
+                      placeholder="UB / Suhat"
+                      class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 pl-10 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    />
+                    <i data-lucide="building-2" class="absolute left-3.5 top-3.5 h-4 w-4 text-gray-400"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary mb-1.5 uppercase tracking-wide">
+                    Alamat Email (Akademis/Pribadi)
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="email"
+                      id="register-email-input"
+                      placeholder="andiiinnnm@mahasiswa.ub.ac.id"
+                      class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 pl-10 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    />
+                    <i data-lucide="mail" class="absolute left-3.5 top-3.5 h-4 w-4 text-gray-400"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-sans font-bold text-brand-primary mb-1.5 uppercase tracking-wide">
+                    Buat Password Baru
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="password"
+                      id="register-password-input"
+                      placeholder="Minimal 6 karakter"
+                      class="w-full rounded-none border border-brand-border bg-white px-3.5 py-2.5 pl-10 text-sm font-sans placeholder-gray-400 focus:border-brand-primary outline-none"
+                    />
+                    <i data-lucide="lock" class="absolute left-3.5 top-3.5 h-4 w-4 text-gray-400"></i>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 py-1">
+                  <input 
+                    type="checkbox" 
+                    id="agree-terms" 
+                    required 
+                    class="rounded-none border-brand-border text-brand-primary focus:ring-none" 
+                  />
+                  <label for="agree-terms" class="text-[11px] font-sans text-gray-500 font-medium">
+                    Saya menyetujui sirkulasi produk yang legal & mematuhi program SDGs.
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full h-11 bg-brand-primary hover:bg-[#435733] text-white font-display font-bold rounded-none text-xs uppercase tracking-wider transition shadow-none active:scale-[0.99] flex items-center justify-center"
+                >
+                  Daftar Sekarang
+                </button>
+
+                <div class="text-center mt-4">
+                  <span class="text-xs font-sans text-gray-500">Sudah punya akun? </span>
+                  <button
+                    type="button"
+                    id="link-to-login"
+                    class="text-xs font-sans font-bold text-brand-primary hover:underline hover:text-[#435733]"
+                  >
+                    Masuk di sini.
+                  </button>
+                </div>
+              </form>
+
+            </div>
+
+            <!-- Alternative social sign ins divider -->
+            <div class="relative my-6 text-center">
+              <span class="absolute inset-x-0 top-3 h-[1px] bg-brand-border"></span>
+              <span class="relative bg-white px-4 font-sans text-xs text-gray-400 uppercase tracking-widest bg-white z-10">Atau Metode Lain</span>
+            </div>
+
+            <!-- Social accounts grid -->
+            <div class="p-8 pt-0 space-y-3" id="social-auth-container">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                
+                <!-- Google SSO -->
+                <button
+                  type="button"
+                  id="google-signin-btn"
+                  class="h-11 border border-brand-border hover:border-brand-primary bg-white text-gray-700 font-display font-bold rounded-none text-xs uppercase tracking-wider transition duration-200 flex items-center justify-center gap-2 hover:bg-[#FFF8EC]/40 active:scale-[0.99]"
+                >
+                  <i data-lucide="chrome" class="h-4 w-4 text-red-500 shrink-0"></i>
+                  <span>Google</span>
+                </button>
+
+                <!-- Facebook Quick integration -->
+                <button
+                  type="button"
+                  id="facebook-signin-btn"
+                  class="h-11 border border-brand-border hover:border-blue-600 bg-white text-gray-700 font-display font-bold rounded-none text-xs uppercase tracking-wider transition duration-200 flex items-center justify-center gap-2 hover:bg-[#FFF8EC]/40 active:scale-[0.99]"
+                >
+                  <i data-lucide="facebook" class="h-4 w-4 text-blue-600 shrink-0"></i>
+                  <span>Facebook</span>
+                </button>
+
+                <!-- Apple Quick integration -->
+                <button
+                  type="button"
+                  id="apple-signin-btn"
+                  class="h-11 border border-brand-border hover:border-black bg-white text-gray-700 font-display font-bold rounded-none text-xs uppercase tracking-wider transition duration-200 flex items-center justify-center gap-2 hover:bg-[#FFF8EC]/40 active:scale-[0.99]"
+                >
+                  <i data-lucide="apple" class="h-4 w-4 text-black shrink-0"></i>
+                  <span>Apple ID</span>
+                </button>
+
+                <!-- Phone OTP mock integration -->
+                <button
+                  type="button"
+                  id="phone-otp-signin-btn"
+                  class="h-11 border border-brand-border hover:border-brand-primary bg-white text-gray-700 font-display font-bold rounded-none text-xs uppercase tracking-wider transition duration-200 flex items-center justify-center gap-2 hover:bg-[#FFF8EC]/40 active:scale-[0.99]"
+                >
+                  <i data-lucide="smartphone" class="h-4 w-4 text-brand-primary shrink-0"></i>
+                  <span>Nomor HP</span>
+                </button>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- 3. MAIN FOOTER -->
+    <footer class="border-t border-brand-border bg-white py-4 px-6 sm:px-12 w-full mt-4" id="application-footer">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500 font-sans">
+        <div class="text-center sm:text-left">
+          © 2026 <strong class="text-brand-primary">ReKos</strong> Malang • Reuse, Reduce, Kos. All campus rights reserved.
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 bg-brand-primary inline-block"></span>
+          <span class="text-brand-primary font-bold">SDGs Responsible Consumption - Goal 12</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- JS Entry point -->
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
